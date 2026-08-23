@@ -1,0 +1,36 @@
+{
+  description = "Description for the project";
+
+  inputs = {
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
+
+  outputs = inputs @ {flake-parts, ...}:
+    flake-parts.lib.mkFlake {inherit inputs;} {
+      imports = [
+      ];
+      systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin"];
+      perSystem = {
+        pkgs,
+        config,
+        ...
+      }: {
+        packages.default = config.packages.website;
+        packages.website = pkgs.stdenvNoCC.mkDerivation {
+          pname = "nekotori55.space-website";
+          version = "1.0.0";
+          src = ./.;
+          installPhase = "mkdir -p $out && cp -r * $out";
+        };
+
+        devShells.default = pkgs.mkShell {
+          packages = with pkgs; [
+            live-server
+          ];
+        };
+      };
+      flake = {
+      };
+    };
+}
