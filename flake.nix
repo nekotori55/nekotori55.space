@@ -27,6 +27,15 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             live-server
+
+            vscode-langservers-extracted # html css json
+            typescript-language-server # js
+
+            emmet-language-server
+
+            prettier
+            htmlhint
+            stylelint
           ];
         };
       };
