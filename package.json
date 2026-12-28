@@ -1,4 +1,7 @@
 {
+  "name": "nekotori55.space-website",
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build"

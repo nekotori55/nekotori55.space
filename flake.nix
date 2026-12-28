@@ -14,14 +14,21 @@
       perSystem = {
         pkgs,
         config,
+        lib,
         ...
       }: {
         packages.default = config.packages.website;
-        packages.website = pkgs.stdenvNoCC.mkDerivation {
+        packages.website = pkgs.buildNpmPackage {
           pname = "nekotori55.space-website";
           version = "1.0.0";
           src = ./.;
-          installPhase = "mkdir -p $out && cp -r * $out";
+          npmDepsHash = "sha256-8YmRBkZt3vHUIDDx1eCxYzgjP5CVmCy7aJ7zPI+i3RQ=";
+          # npmDepsHash = lib.fakeHash;
+
+          installPhase = ''
+            mkdir -p $out
+            cp -r dist/. $out
+          '';
         };
 
         devShells.default = pkgs.mkShell {
@@ -39,8 +46,6 @@
             nodejs
           ];
         };
-      };
-      flake = {
       };
     };
 }
