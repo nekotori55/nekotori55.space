@@ -1,6 +1,6 @@
 import { mat4 } from "gl-matrix";
 
-function drawScene(gl : WebGLRenderingContext, programInfo : any, buffers : any, squareRotation : any) {
+function drawScene(gl : WebGLRenderingContext, programInfo : any, buffers : any, cubeRotation : any) {
   gl.clearColor(0.0, 0.0, 0.0, 1.0);
   gl.clearDepth(1.0);
   gl.enable(gl.DEPTH_TEST);
@@ -27,12 +27,25 @@ function drawScene(gl : WebGLRenderingContext, programInfo : any, buffers : any,
   mat4.rotate(
     modelViewMatrix,
     modelViewMatrix,
-    squareRotation,
+    cubeRotation,
     [0,0,1],
+  )
+  mat4.rotate(
+    modelViewMatrix,
+    modelViewMatrix,
+    cubeRotation * 0.7,
+    [1,0,0],
+  )
+  mat4.rotate(
+    modelViewMatrix,
+    modelViewMatrix,
+    cubeRotation * 0.3,
+    [1,0,0],
   )
 
   setPositionAttribute(gl, buffers, programInfo);
   setColorAttribute(gl, buffers, programInfo);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.index);
 
   gl.useProgram(programInfo.program);
 
@@ -49,13 +62,14 @@ function drawScene(gl : WebGLRenderingContext, programInfo : any, buffers : any,
 
   {
     const offset = 0;
-    const vertexCount = 4;
-    gl.drawArrays(gl.TRIANGLE_STRIP, offset, vertexCount);
+    const vertexCount = 36;
+    const type = gl.UNSIGNED_SHORT;
+    gl.drawElements(gl.TRIANGLES, vertexCount, type, offset);
   }
 }
 
 function setPositionAttribute(gl : WebGLRenderingContext, buffers: { position: WebGLBuffer | null; }, programInfo: { attribLocations: { vertexPosition: number; }; }) {
-  const numComponents = 2;
+  const numComponents = 3;
   const type = gl.FLOAT;
   const normalize = false;
   const stride = 0;
