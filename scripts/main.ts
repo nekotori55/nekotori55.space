@@ -68,7 +68,7 @@ async function main() {
   };
 
   const buffers = initBuffers(gl);
-  const texture = loadTexture(gl, "static/dirt.png")
+  const texture = loadTexture(gl, "textures/dirt.png")
 
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 

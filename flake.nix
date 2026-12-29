@@ -15,9 +15,11 @@
         pkgs,
         config,
         lib,
+        self',
         ...
       }: {
-        packages.default = config.packages.website;
+        packages.default = self'.packages.website;
+
         packages.website = pkgs.buildNpmPackage {
           pname = "nekotori55.space-website";
           version = "1.0.0";
@@ -29,6 +31,26 @@
             mkdir -p $out
             cp -r dist/. $out
           '';
+        };
+
+        apps.default = self'.apps.website;
+
+        apps.website = {
+          type = "app";
+          program = "${pkgs.writeShellScript "website" ''
+                    URL="http://localhost:8080"
+
+            ${pkgs.python3}/bin/python3 -m http.server 8080 \
+              --directory ${self'.packages.website}/ &
+
+            SERVER_PID=$!
+            trap 'kill $SERVER_PID 2>/dev/null' EXIT
+
+            ${pkgs.coreutils}/bin/sleep 1
+            ${pkgs.xdg-utils}/bin/xdg-open "$URL"
+
+            wait $SERVER_PID
+          ''}";
         };
 
         devShells.default = pkgs.mkShell {
