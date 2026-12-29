@@ -1,6 +1,6 @@
 import { mat4 } from "gl-matrix";
 
-function drawScene(gl : WebGLRenderingContext, programInfo : any, buffers : any, cubeRotation : any) {
+function drawScene(gl : WebGL2RenderingContext, programInfo : any, buffers : any, cubeRotation : any, texture: any) {
   gl.clearColor(0.0, 0.0, 0.0, 1.0);
   gl.clearDepth(1.0);
   gl.enable(gl.DEPTH_TEST);
@@ -44,7 +44,8 @@ function drawScene(gl : WebGLRenderingContext, programInfo : any, buffers : any,
   )
 
   setPositionAttribute(gl, buffers, programInfo);
-  setColorAttribute(gl, buffers, programInfo);
+  setTextureAttribute(gl, buffers, programInfo);
+  // setColorAttribute(gl, buffers, programInfo);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.index);
 
   gl.useProgram(programInfo.program);
@@ -60,6 +61,10 @@ function drawScene(gl : WebGLRenderingContext, programInfo : any, buffers : any,
     modelViewMatrix,
   );
 
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.uniform1i(programInfo.uniformLocations.uSampler, 0);
+
   {
     const offset = 0;
     const vertexCount = 36;
@@ -68,7 +73,7 @@ function drawScene(gl : WebGLRenderingContext, programInfo : any, buffers : any,
   }
 }
 
-function setPositionAttribute(gl : WebGLRenderingContext, buffers: { position: WebGLBuffer | null; }, programInfo: { attribLocations: { vertexPosition: number; }; }) {
+function setPositionAttribute(gl : WebGL2RenderingContext, buffers: { position: WebGLBuffer | null; }, programInfo: { attribLocations: { vertexPosition: number; }; }) {
   const numComponents = 3;
   const type = gl.FLOAT;
   const normalize = false;
@@ -89,7 +94,7 @@ function setPositionAttribute(gl : WebGLRenderingContext, buffers: { position: W
   gl.enableVertexAttribArray(programInfo.attribLocations.vertexPosition);
 }
 
-function setColorAttribute(gl: WebGLRenderingContext, buffers: { color: WebGLBuffer | null; }, programInfo: { attribLocations: { vertexColor: number; }; }) {
+function setColorAttribute(gl: WebGL2RenderingContext, buffers: { color: WebGLBuffer | null; }, programInfo: { attribLocations: { vertexColor: number; }; }) {
   const numComponents = 4;
   const type = gl.FLOAT;
   const normalize = false;
@@ -107,6 +112,25 @@ function setColorAttribute(gl: WebGLRenderingContext, buffers: { color: WebGLBuf
   );
 
   gl.enableVertexAttribArray(programInfo.attribLocations.vertexColor);
+}
+
+function setTextureAttribute(gl : WebGL2RenderingContext, buffers: { textureCoord: WebGLBuffer | null; }, programInfo: { attribLocations: { textureCoord: number; }; }) {
+  const num = 2;
+  const type = gl.FLOAT;
+  const normalize = false;
+  const stride = 0;
+  const offset = 0;
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.textureCoord);
+  gl.vertexAttribPointer(
+    programInfo.attribLocations.textureCoord,
+    num,
+    type,
+    normalize,
+    stride,
+    offset,
+  );
+
+  gl.enableVertexAttribArray(programInfo.attribLocations.textureCoord);
 }
 
 export {drawScene};
