@@ -5,7 +5,7 @@ const duration = 0.5;
 async function init_easteregg() {
   const overlay = document.querySelector<HTMLElement>("#easter-egg")!;
   if (!overlay) return;
-  var audio = new Audio("public/easter-egg.mp3")
+  var audio = new Audio("easter-egg.mp3")
 
   while (true) {
     // Wait random time between min and max interval
